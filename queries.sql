@@ -1,7 +1,7 @@
 -- Week 4 SQL Assessment
 -- Database: climbrisk
 
-   USE climbrisk;
+  USE climbrisk;
 
 -- Query 1: Display all companies
 Select * from companies;
@@ -169,9 +169,9 @@ LEFT JOIN payout_totals pt
     ON c.contract_id = pt.contract_id;
 
 
-Query 18: Compare payout totals with and without NULL handling
-SUM returns NULL when a contract has no payouts.
-COALESCE changes that NULL value to 0.
+--Query 18: Compare payout totals with and without NULL handling
+--SUM returns NULL when a contract has no payouts.
+--COALESCE changes that NULL value to 0.
 SELECT
     c.contract_id,
     SUM(p.amount) AS total_without_coalesce,
@@ -194,7 +194,7 @@ WHERE status = 'active'
 AND CURDATE() BETWEEN start_date AND end_date;
 
 
-Query 20: Compare total premiums and payouts for each company
+-- Query 20: Compare total premiums and payouts for each company
 WITH company_premiums AS (
     SELECT
         co.company_id,
@@ -231,3 +231,34 @@ SELECT
 FROM company_premiums cp
 LEFT JOIN company_payouts cpay
     ON cp.company_id = cpay.company_id;
+
+-- -- Print total asset value for each Company(Cid,cname,Total Asset Value)
+with total_asset_value As (
+   Select 
+   c.company_id,c.company_name,
+     COALESCE(SUM(a.asset_value), 0) AS total_assetvalue
+    from companies c
+    LEFT JOIN portfolios po
+        ON c.company_id = po.company_id
+    LEFT JOIN assets a
+        ON po.portfolio_id = a.portfolio_id
+  GROUP BY c.company_id, c.company_name      
+)
+
+Select 
+company_id,company_name,total_assetvalue 
+from total_asset_value
+
+
+-- print second highest asset value with company_name, portfolio_name
+SELECT
+    c.company_name,
+    p.portfolio_name,
+    a.asset_value
+FROM companies c
+INNER JOIN portfolios p
+    ON c.company_id = p.company_id
+INNER JOIN assets a
+    ON p.portfolio_id = a.portfolio_id
+ORDER BY a.asset_value DESC
+LIMIT 1 OFFSET 1;
